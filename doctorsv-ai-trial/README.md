@@ -3,8 +3,8 @@
 Statistical analysis code for the pragmatic randomized trial of an AI diagnostic assistant in DoctorSV, El Salvador's national telemedicine primary care program. Physicians were randomized, stratified by experience, to the AI assistant enabled (standard of care) or disabled. The primary outcome is the accuracy of the treating physician's diagnosis against an expert reference diagnosis, analyzed by intention to treat with mixed-effects logistic regression (random intercept for physician).
 
 - **Protocol:** *Ensayo Clínico Aleatorizado Pragmático sobre Telemedicina Asistida por IA*, version 7, 3 February 2026
-- **Trial registration:** *to be added*
-- **Article:** *to be added*
+- **Trial registration: ClinicalTrials.gov NCT07406919
+- **Article:** in preparation
 
 ## Contents
 
