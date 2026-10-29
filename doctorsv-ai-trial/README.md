@@ -3,8 +3,8 @@
 Statistical analysis code for the pragmatic randomized trial of an AI diagnostic assistant in DoctorSV, El Salvador's national telemedicine primary care program. Physicians were randomized, stratified by experience, to the AI assistant enabled (standard of care) or disabled. The primary outcome is the accuracy of the treating physician's diagnosis against an expert reference diagnosis, analyzed by intention to treat with mixed-effects logistic regression (random intercept for physician).
 
 - **Protocol:** *Ensayo Clínico Aleatorizado Pragmático sobre Telemedicina Asistida por IA*, version 7, 3 February 2026
-- **Trial registration: ClinicalTrials.gov NCT07406919
-- **Article:** in preparation
+- **Trial registration:** ClinicalTrials.gov [NCT07406919](https://clinicaltrials.gov/study/NCT07406919)
+- **Article:** manuscript in preparation
 
 ## Contents
 
@@ -23,7 +23,7 @@ R 4.3 or later and four CRAN packages:
 install.packages(c("readxl", "lme4", "flextable", "officer"))
 ```
 
-Last run with R 4.3.3, lme4 1.1-35.1, flextable 0.9.4, officer 0.6.4 and readxl 1.4.3. Every run writes its full session information at the end of `analysis_log.txt`.
+Tested with R 4.3.3 (lme4 1.1-35.1, flextable 0.9.4, officer 0.6.4, readxl 1.4.3) and R 4.5.3 (lme4 2.0.6, flextable 0.10.3, officer 0.7.7, readxl 1.6.0). Every run writes its full session information at the end of `analysis_log.txt`.
 
 R must run in a UTF-8 locale, the default on current macOS, Windows and Linux systems. On a server with a plain C locale, start the scripts with `LANG=C.UTF-8 Rscript ...`.
 
@@ -94,7 +94,7 @@ Counts before randomization (physicians assessed and excluded), the consultation
 
 ## Data availability
 
-The trial dataset holds consultation-level records and is not included in this repository. Access is described in the data sharing statement of the article.
+The trial dataset holds consultation-level records and is not included in this repository. Access will be described in the data sharing statement of the article.
 
 ## License
 
@@ -102,4 +102,4 @@ The code is released under the MIT License (see `LICENSE`). The license covers t
 
 ## Citation
 
-If you use this code, please cite the article: *citation to be added*.
+The article is in preparation, and its citation will be added here once it is published. Until then, please cite this repository and the trial registration (ClinicalTrials.gov NCT07406919).
