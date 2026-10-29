@@ -1,0 +1,20 @@
+# Trial data: never commit
+data/*
+!data/README.md
+!data/synthetic_example.csv
+*Intent to Treat*
+*.xlsx
+*.xls
+
+# Results: contain physician identifiers and scorer names
+results*/
+
+# R and RStudio
+.Rhistory
+.RData
+.Rproj.user/
+
+# Office lock files and OS files
+~$*
+.DS_Store
+Thumbs.db
