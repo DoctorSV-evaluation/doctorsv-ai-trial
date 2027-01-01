@@ -1,5 +1,5 @@
 # =============================================================================
-# Synthetic example data for trial_analysis.R
+# Synthetic example data for trial_analysis.R and exploratory_outcomes.R
 #
 # Writes data/synthetic_example.csv: a SIMULATED dataset with the same columns
 # and codes as the trial's intention-to-treat (ITT) dataset, so the analysis can
@@ -10,6 +10,7 @@
 # Usage, from the repository folder:
 #   Rscript make_synthetic_data.R
 #   Rscript trial_analysis.R data/synthetic_example.csv results_synthetic
+#   Rscript exploratory_outcomes.R data/synthetic_example.csv results_exploratory_synthetic
 # =============================================================================
 set.seed(20261026)
 n_doc <- 100                                        # physicians
@@ -112,6 +113,14 @@ s <- sample(3, n, TRUE)
 d$int_user_id <- c("S01", "S02", "S03")[s]
 d$int_nombre <- c("Scorer A", "Scorer B", "Scorer C")[s]
 
+# ---- Prescribing and referral flags (for exploratory_outcomes.R) ---------------------
+# Drawn after every other column, so the columns above are the same as without them
+doc_abx <- rnorm(n_doc, 0, 0.8)                     # physician effect on prescribing (logit scale)
+bacterial <- d$codigo_cie11_final %in% c("CA01", "CA03", "GC08", "GB51")
+p_abx <- plogis(qlogis(ifelse(bacterial, 0.60, 0.15)) + doc_abx[match(d$doctor_id, doc$doctor_id)])
+d$any_j01_antibiotic_prescribed <- ifelse(runif(n) < p_abx, "Yes", "No")
+d$any_non_cancelled_referral <- ifelse(runif(n) < 0.045, "Yes", "No")
+
 # ---- Two Excel artefacts that trial_analysis.R repairs or flags ---------------------
 d$codigo_cie11_final[d$codigo_cie11_final == "1E32"][1:3] <- "1.00E+32"
 d$doctor_id[d$doctor_id == doc$doctor_id[n_doc]] <- "0.00E+00"
@@ -120,7 +129,8 @@ d$doctor_id[d$doctor_id == doc$doctor_id[n_doc]] <- "0.00E+00"
 cols <- c("consultation_id", "doctor_id", "group", "experience", "doctor_edad", "doctor_sexo", "paciente_edad",
           "paciente_sexo", "primera_cita", "duracion_consulta", "int_system", "codigo_fhir", "apiresponse_ia",
           "codigo_diagnostico_ia", "ext1_user_id", "ext2_user_id", "filtrado_decision", "codigo_cie11_final",
-          "dx_auditado_final", "int_user_id", "int_nombre", "int_accuracy_final", "int_accuracy_ia")
+          "dx_auditado_final", "int_user_id", "int_nombre", "int_accuracy_final", "int_accuracy_ia",
+          "any_j01_antibiotic_prescribed", "any_non_cancelled_referral")
 d <- d[order(as.numeric(d$consultation_id)), cols]
 dir.create("data", showWarnings = FALSE)
 write.csv(d, file.path("data", "synthetic_example.csv"), row.names = FALSE, na = "", fileEncoding = "UTF-8")
