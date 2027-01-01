@@ -120,4 +120,4 @@ The code is released under the MIT License (see `LICENSE`). The license covers t
 
 ## Citation
 
-The article is in preparation, and its citation will be added here once it is published. Until then, please cite this repository and the trial registration (ClinicalTrials.gov NCT07406919).
+The article is in preparation, and its citation will be added here once it is published. Until then, please cite this repository and the trial registration (ClinicalTrials.gov NCT07406919). `CITATION.cff` holds the citation details, which GitHub shows under "Cite this repository"; each release is archived on Zenodo with its own DOI.
