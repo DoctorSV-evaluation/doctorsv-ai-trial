@@ -1,0 +1,24 @@
+cff-version: 1.2.0
+message: "If you use this code, please cite it as below, together with the trial registration (ClinicalTrials.gov NCT07406919)."
+type: software
+title: "DoctorSV AI-assistant trial: analysis code"
+abstract: >-
+  R code for the statistical analysis of a pragmatic randomized trial of an AI
+  diagnostic assistant in DoctorSV, El Salvador's national telemedicine primary
+  care program (ClinicalTrials.gov NCT07406919): primary and secondary outcomes,
+  subgroup and sensitivity analyses, manuscript tables, and the post hoc
+  exploratory outcomes.
+authors:
+  - family-names: Aslibekyan
+    given-names: Stella
+version: 1.0.0
+license: MIT
+repository-code: "https://github.com/DoctorSV-evaluation/doctorsv-ai-trial"
+keywords:
+  - randomized controlled trial
+  - artificial intelligence
+  - large language model
+  - clinical decision support
+  - telemedicine
+  - primary care
+  - El Salvador
