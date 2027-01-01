@@ -34,6 +34,15 @@ One row per consultation. Every column is read as text, and `trial_analysis.R` s
 | `int_accuracy_final` | **Primary outcome**: the physician's diagnosis scored against the reference | `De Acuerdo` = correct, `No estoy de acuerdo` = incorrect, `No aplica` = not evaluable |
 | `int_accuracy_ia` | The AI suggestion scored against the reference | same codes |
 
+**For `exploratory_outcomes.R` only:**
+
+| Column | Content | Codes |
+|---|---|---|
+| `any_j01_antibiotic_prescribed` | At least one systemic antibacterial (WHO ATC group J01) prescribed in the consultation | `Yes`, `No` |
+| `any_non_cancelled_referral` | At least one referral to another level of care, a specialty or emergency services that was not cancelled | `Yes`, `No` |
+
+Both must be filled for every consultation: a blank stops the script, so that a missing record is never counted as "No".
+
 **Optional:** consultation duration, taken from the first column whose name contains `dura`, `tiempo` or `minut`, in minutes or as `mm:ss` or `hh:mm:ss`. Without it, the sensitivity analysis that excludes unusually long consultations is skipped.
 
 **Excel artefacts handled by the script:** the ICD-11 code 1E32 stored as `1.00E+32` is repaired, and physician IDs turned into scientific notation (such as `0.00E+00`) are kept as distinct physicians and listed in the log.

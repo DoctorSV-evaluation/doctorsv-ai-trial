@@ -11,6 +11,7 @@ Statistical analysis code for the pragmatic randomized trial of an AI diagnostic
 | Path | What it is |
 |---|---|
 | `trial_analysis.R` | The full analysis: input checks, participant flow, fidelity of the allocation, baseline characteristics, primary outcome, mixed models, subgroups, diagnostic agreement, sensitivity analyses, CONSORT diagram and manuscript tables |
+| `exploratory_outcomes.R` | The post hoc exploratory outcomes (Table 5): antibiotic prescribing for viral respiratory infections, referrals and physicians' use of AI suggestions |
 | `make_synthetic_data.R` | Generates `data/synthetic_example.csv` |
 | `data/README.md` | The columns and codes the analysis expects |
 | `data/synthetic_example.csv` | Simulated data for trying the code (not trial data) |
@@ -48,6 +49,23 @@ Rscript trial_analysis.R
 Results are written to `results/`. Another input file or output folder can be given on the command line: `Rscript trial_analysis.R <input file> [output folder]`.
 
 A profile-likelihood confidence interval for the primary odds ratio can be added to the log and `mixed_models.csv` by setting `profile_ci <- TRUE` at the top of the script. It is off by default because it can take very long on the trial data; Table 3 reports the Wald interval.
+
+### Post hoc exploratory outcomes
+
+The three exploratory outcomes were defined after the primary result was known and approved by CNEIS as an amendment to the ethics approval (CNEIS/2025/32). They need two more columns in the dataset, `any_j01_antibiotic_prescribed` and `any_non_cancelled_referral` (see `data/README.md`), and run separately:
+
+```sh
+Rscript exploratory_outcomes.R data/synthetic_example.csv results_exploratory_synthetic   # synthetic example
+Rscript exploratory_outcomes.R                                                           # trial data in data/
+```
+
+Results are written to `results_exploratory/` unless another folder is given. The script reports:
+
+- **Antibiotic prescribing** (any systemic antibacterial, WHO ATC group J01) in consultations whose reference diagnosis is a viral respiratory infection. The ICD-11 codes are listed at the top of the script.
+- **Referral** (any non-cancelled referral to another level of care, a specialty or emergency services) in all trial consultations.
+- **Physicians' use of AI suggestions** in the AI-enabled group: correct suggestions kept or overridden, and incorrect suggestions caught or not, split by whether the physician's final code equals the AI's top suggestion. This part is descriptive, with physician-level bootstrap confidence intervals.
+
+Antibiotic prescribing and referral use the primary-analysis model (random intercept for physician, adjusted for experience stratum) with Holm's correction across the two tests, and the same cluster bootstrap as the primary outcome for the difference and risk ratio. A sensitivity analysis excludes unspecified bronchitis (CA20.Z). Outputs: `exploratory_between_group.csv`, `exploratory_ai_suggestion_use.csv`, `exploratory_viral_rti_composition.csv` and `exploratory_log.txt` (with session information).
 
 The cluster bootstrap and the simulated p-values use a fixed random seed, so repeated runs on the same data give identical results. Mixed-model estimates can differ between computers in the sixth or seventh significant digit (numerical optimization), well below the precision reported.
 
