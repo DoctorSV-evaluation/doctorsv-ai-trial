@@ -20,7 +20,7 @@ One row per consultation. Every column is read as text, and `trial_analysis.R` s
 | `doctor_edad` | Physician age, years | |
 | `doctor_sexo` | Physician sex | `F`, `M` |
 | `paciente_edad` | Patient age, years | `6m` is read as 0.5 years |
-| `paciente_sexo` | Patient sex | `Femenino`, `Masculino` |
+| `paciente_sexo` | Patient sex | `Femenino`, `Masculino` (or `F`, `M`) |
 | `primera_cita` | Visit type | `p` = first visit, `r` = subsequent visit |
 | `int_system` | Organ system | `Respiratorio`, `Digestivo`, `Urinario`, `Infecciones Oftalmicas`, `No aplica` |
 | `codigo_fhir` | ICD-11 code of the treating physician's diagnosis | |
