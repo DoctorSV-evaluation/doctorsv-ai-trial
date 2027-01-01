@@ -82,6 +82,7 @@ The cluster bootstrap and the simulated p-values use a fixed random seed, so rep
 | `table4_primary.csv`, `mixed_models.csv`, `table5_system.csv` | Diagnostic accuracy overall, by experience stratum and by organ system | Table 3 |
 | `table6_kappa.csv`, `table6_kappa_diff.csv` | Agreement with the reference diagnosis (Cohen's κ) | Table 3 |
 | `sensitivity.csv`, `cace.csv` | Sensitivity analyses and complier average causal effect | Table 4 |
+| `sensitivity_adherence.csv` | Post hoc adherence analyses: adherence only, and systematic AI use excluded | (Results text) |
 | `figure2_forest.png`, `.pdf`, `figure_forest_data.csv` | Risk ratios by experience stratum and organ system | Figure 2 |
 | `analysis_log.txt` | Everything printed during the run, model summaries and session information | |
 
@@ -103,7 +104,7 @@ Counts before randomization (physicians assessed and excluded), the consultation
 6. Mixed-effects logistic regression with a random intercept for physician, adjusted for experience stratum, and the group-by-stratum interaction
 7. Prespecified subgroups by organ system
 8. Agreement with the reference diagnosis (Cohen's κ)
-9. Sensitivity analyses: per protocol; worst and best case for consultations without an evaluable outcome; covariate adjustment; exclusion of unusually long consultations; and, post hoc, exclusion of irritable bowel syndrome reference diagnoses, first visits only, a random intercept for the adjudicator pair, and the complier average causal effect
+9. Sensitivity analyses: per protocol (physicians who kept to their allocation and had at least 40 consultations with an evaluable outcome); worst and best case for consultations without an evaluable outcome; covariate adjustment; exclusion of unusually long consultations; and, post hoc, exclusion of irritable bowel syndrome reference diagnoses, first visits only, a random intercept for the adjudicator pair, the complier average causal effect, and two adherence analyses (adherence alone, and exclusion of only the AI-disabled physicians with systematic AI use)
 10. Adjudication process (descriptive)
 11. Forest plot
 12. Accuracy of the AI assistant alone in the AI-enabled group (descriptive)

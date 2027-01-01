@@ -79,7 +79,7 @@ check_vals <- function(col, allowed) {
 check_vals("int_accuracy_final", c("De Acuerdo", "No estoy de acuerdo", "No aplica"))
 check_vals("primera_cita", c("p", "r"))
 check_vals("doctor_sexo", c("F", "M"))
-check_vals("paciente_sexo", c("Femenino", "Masculino"))
+check_vals("paciente_sexo", c("Femenino", "Masculino", "F", "M"))   # exports code it in words or as F/M
 # DATASET CODING (protocol p.41; confirmed by the study team):
 # group 1 = AI ENABLED (standard of care), 0 = AI DISABLED. Decoded robustly ("1", "1.0", " 1"
 # or the words habilitada/deshabilitada, enabled/disabled), or through group_map; anything else stops.
@@ -108,7 +108,7 @@ d$doc_age <- as.numeric(d$doctor_edad)
 d$doc_male <- as.integer(d$doctor_sexo == "M")
 d$pat_age <- suppressWarnings(as.numeric(d$paciente_edad)); d$pat_age[d$paciente_edad == "6m"] <- 0.5
 d$pat_agecat <- cut(d$pat_age, c(-Inf, 17.99, 40.99, 65.99, Inf), labels = c("<18", "18-40", "41-65", ">65"))
-d$pat_male <- as.integer(d$paciente_sexo == "Masculino")
+d$pat_male <- as.integer(d$paciente_sexo %in% c("Masculino", "M"))
 d$system <- d$int_system
 d$first_visit <- d$primera_cita == "p"
 # Consultation duration, in minutes: first column whose name mentions duration
@@ -154,8 +154,10 @@ say("=== DATA ===")
 say("Input file: ", infile)
 say("Consultations: ", nrow(d), "; physicians: ", length(unique(d$doctor_id)),
     " (", paste(sprintf("%s %d", levels(d$arm), tapply(d$doctor_id, d$arm, function(v) length(unique(v)))), collapse = ", "), ")")
-say("Excel-damaged physician ID kept as a distinct physician: ", paste(unique(d$doctor_id[bad_id]), collapse = ", "),
-    " (", sum(bad_id), " consultations, arm ", paste(unique(as.character(d$arm[bad_id])), collapse = "/"), ")")
+if (any(bad_id)) {
+  say("Excel-damaged physician ID kept as a distinct physician: ", paste(unique(d$doctor_id[bad_id]), collapse = ", "),
+      " (", sum(bad_id), " consultations, arm ", paste(unique(as.character(d$arm[bad_id])), collapse = "/"), ")")
+} else say("Excel-damaged physician IDs (scientific notation): none")
 say("Outcome: correct ", sum(d$int_accuracy_final == "De Acuerdo"), "; incorrect ", sum(d$int_accuracy_final == "No estoy de acuerdo"),
     "; not evaluable ('No aplica') ", sum(!d$evaluable))
 say("Reference path: experts agreed (filter chose dx1/dx2) ", sum(d$filtrado_decision != "pasa_revision"),
@@ -396,13 +398,16 @@ acc_by_arm <- function(x) c(k_on = sum(x$correct[x$arm == "AI enabled"]), n_on =
 full_pess <- d; full_pess$correct[!full_pess$evaluable] <- 0L
 full_opt  <- d; full_opt$correct[!full_opt$evaluable] <- 1L
 # Per protocol (protocol Section X): physicians who kept to their allocation (no AI suggestion
-# stored for any consultation of an AI-disabled physician) AND >= 40 ELIGIBLE consultations
-n_elig <- table(d$doctor_id)
-pp_ids <- setdiff(names(n_elig)[n_elig >= 40], any_ai_ctrl_ids)
+# stored for any consultation of an AI-disabled physician) AND >= 40 consultations with an
+# evaluable outcome. Every physician had >= 40 enrolled consultations, so counting all of
+# them would exclude no one; the count is of consultations in the primary analysis set.
+n_eval_doc <- table(factor(a$doctor_id, levels = unique(d$doctor_id)))
+pp_ids <- setdiff(names(n_eval_doc)[n_eval_doc >= 40], any_ai_ctrl_ids)
 say("Per-protocol set: ", length(pp_ids), " physicians (",
     paste(sprintf("%s %d", levels(d$arm), table(docs$arm[docs$doctor_id %in% pp_ids])), collapse = ", "),
     "); excluded: ", length(any_ai_ctrl_ids), " AI-disabled physicians with any AI suggestion; ",
-    sum(n_elig < 40), " physicians with < 40 eligible consultations")
+    sum(n_eval_doc < 40), " physicians with < 40 consultations with an evaluable outcome (",
+    length(intersect(names(n_eval_doc)[n_eval_doc < 40], any_ai_ctrl_ids)), " of them also excluded for AI use)")
 # Unusually long consultations (protocol Sensitivity 3): duration > mean + 2 SD
 if (!is.na(dur_col)) {
   dur_cut <- mean(d$duration_min, na.rm = TRUE) + 2 * sd(d$duration_min, na.rm = TRUE)
@@ -419,7 +424,7 @@ if (!is.na(dur_col)) {
 }
 sets <- list(
   "Primary: ITT, evaluable outcome"                       = list(a),
-  "Per protocol (adherent physicians, >=40 eligible)"     = list(subset(a, doctor_id %in% pp_ids)),
+  "Per protocol (adherent physicians, >=40 evaluable)"    = list(subset(a, doctor_id %in% pp_ids)),
   "Worst case: not-evaluable counted incorrect"           = list(full_pess),
   "Best case: not-evaluable counted correct"              = list(full_opt),
   # physician age standardized: the group effect is the same, but with age in years the model is
@@ -439,6 +444,18 @@ sens <- as.data.frame(sens)
 sens$acc_on <- sens$k_on / sens$n_on; sens$acc_off <- sens$k_off / sens$n_off; sens$rd <- sens$acc_on - sens$acc_off
 write.csv(sens, file.path(outdir, "sensitivity.csv"))
 print(round(sens, 4)); logcap(print(sens))
+
+# Post hoc adherence analyses reported in the Results text (not in Table 4): adherence alone,
+# with no minimum number of consultations, and excluding only the AI-disabled physicians with
+# systematic use (AI suggestion stored in > 50% of their consultations; section 3)
+adh_sets <- list(
+  "Adherence only: AI-disabled physicians with any AI suggestion excluded (post hoc)" = subset(a, !doctor_id %in% any_ai_ctrl_ids),
+  "AI-disabled physicians with systematic AI use excluded (post hoc)"                 = subset(a, !doctor_id %in% syst_ids))
+sens_adh <- as.data.frame(do.call(rbind, lapply(adh_sets, function(x) c(fit_or(x), acc_by_arm(x)))))
+sens_adh$acc_on <- sens_adh$k_on / sens_adh$n_on; sens_adh$acc_off <- sens_adh$k_off / sens_adh$n_off
+write.csv(sens_adh, file.path(outdir, "sensitivity_adherence.csv"))
+for (nm in rownames(sens_adh)) say(nm, ": ", sens_adh[nm, "phys"], " physicians; OR ",
+  sprintf("%.2f (%.2f-%.2f), p = %s", sens_adh[nm, "OR"], sens_adh[nm, "lo"], sens_adh[nm, "hi"], fmtp(sens_adh[nm, "p"])))
 
 # Complier average causal effect (CACE): Wald IV estimator at the consultation level,
 # instrument = randomized arm, treatment = AI suggestion received; 95% CI by cluster bootstrap.
@@ -841,7 +858,7 @@ ft3 <- make_ft(tab3, c("Diagnostic accuracy", "Agreement with reference diagnosi
 
 # Table 4. Sensitivity analyses
 lab4 <- c("Primary: ITT, evaluable outcome" = "Primary: intention to treat, evaluable outcome",
-          "Per protocol (adherent physicians, >=40 eligible)" = "Per protocol (adherent physicians with ≥40 eligible consultations)",
+          "Per protocol (adherent physicians, >=40 evaluable)" = "Per protocol (adherent physicians with ≥40 evaluable consultations)",
           "Worst case: not-evaluable counted incorrect" = "Worst case: non-evaluable counted incorrect",
           "Best case: not-evaluable counted correct" = "Best case: non-evaluable counted correct",
           "Adjusted: physician age/sex, system, patient age/sex" = "Adjusted for physician age and sex, organ system, patient age group and sex",
